@@ -151,7 +151,9 @@
       global.gtag('js', new Date());
 
       const cfg = {
-        send_page_view: false,   // we track manually
+        // Let gtag record the document entry on both the trainer and landings.
+        // Custom practice events alone do not populate GA4's landing page.
+        send_page_view: true,
         user_id:        userId   // anonymous UUID — not PII
       };
       // debug_mode only when explicitly enabled via sessionStorage

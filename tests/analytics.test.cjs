@@ -8,8 +8,29 @@ function boot({store = new Map(), query = '', host = 'driver95.eu', day = '2026-
   const storage = {getItem: k => store.get(k) ?? null, setItem: (k,v) => store.set(k,String(v)), removeItem:k=>store.delete(k)};
   const w = {location:{search:query,hostname:host}};
   vm.runInNewContext(source,{window:w, localStorage:storage,sessionStorage:{getItem:()=>null}, Date:Clock, URLSearchParams, navigator:{userAgent:'desktop'}, crypto:{randomUUID:()=> 'anonymous-test-id'}, document:{createElement:()=>({}),head:{appendChild(){}}},console,setTimeout});
-  return {api:w.Analytics, store, events:()=>(w.dataLayer || []).filter(x=>x[0]==='event').map(x=>({name:x[1],p:x[2]}))};
+  return {api:w.Analytics, store, commands:()=>w.dataLayer || [], events:()=>(w.dataLayer || []).filter(x=>x[0]==='event').map(x=>({name:x[1],p:x[2]}))};
 }
+test('ordinary document entries enable native GA4 pageviews before practice events; QA never loads GA',()=>{
+ const b=boot({query:'?utm_source=facebook&utm_campaign=lashing_quiz_20261206'});
+ b.api.track('app_open');
+ const commands=b.commands();
+ const configs=commands.filter(x=>x[0]==='config');
+ assert.equal(configs.length,1);
+ assert.equal(configs[0][2].send_page_view,true);
+ assert.ok(commands.indexOf(configs[0])<commands.findIndex(x=>x[0]==='event'));
+ assert.equal(boot({query:'?analytics_test=1'}).commands().length,0);
+ assert.equal(boot({host:'localhost'}).commands().length,0);
+});
+test('SEO landing preserves CTA tracking without duplicating the automatic document pageview',()=>{
+ const landing=fs.readFileSync(require('node:path').join(__dirname,'../landing.js'),'utf8');
+ const events=[];
+ vm.runInNewContext(landing,{
+  window:{location:{search:''},Analytics:{track:(...args)=>events.push(args)},addEventListener(){}},
+  document:{body:{getAttribute:k=>k==='data-landing'?'pl':'pl'},querySelectorAll:()=>[]},
+  URLSearchParams,URL,setTimeout,clearTimeout
+ });
+ assert.equal(events.filter(x=>x[0]==='page_view').length,0);
+});
 const attempt = {session_id:'attempt-1',mode:'exam',language:'uk',total_questions:40,correct:32,incorrect:8,percent:80,duration_sec:100};
 test('one start and one terminal outcome; custom language, threshold and registered duration',()=>{
   const b=boot(); b.api.testStarted(attempt);b.api.testStarted(attempt);b.api.testFinished(attempt);b.api.testFinished(attempt);b.api.testAbandoned(attempt);

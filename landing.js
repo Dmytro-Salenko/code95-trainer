@@ -11,7 +11,8 @@
       }
     } catch (e) { /* navigation must work without analytics */ }
   }
-  track('page_view', { language: appLang, landing_page: page, page_type: 'seo_landing' });
+  // analytics.js sends the document page_view through gtag config. Do not send
+  // another one here: landing → trainer should be two document views, not three.
   var ctas = document.querySelectorAll('a[data-cta]');
   var incoming = new URLSearchParams(window.location.search);
   for (var j = 0; j < ctas.length; j++) {
