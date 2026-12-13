@@ -1,12 +1,12 @@
-const CACHE_NAME = 'driver95-cache-v29';
+const CACHE_NAME = 'driver95-cache-v30';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
-  './app.js?v=20261206',
-  './analytics.js?v=20261206',
-  './language-suggestion.js?v=20261206',
+  './app.js?v=20261213',
+  './analytics.js?v=20261213',
+  './language-suggestion.js?v=20261213',
   './data.js',
   './analytics.js',
   './ecosystem.js',

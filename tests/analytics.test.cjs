@@ -4,12 +4,30 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../analytics.js'), 'utf8');
 function boot({store = new Map(), query = '', host = 'driver95.eu', day = '2026-11-07T12:00:00'} = {}) {
-  class Clock extends Date { constructor(...args) { super(...(args.length ? args : [day])); } }
+  let now = Date.parse(day);
+  class Clock extends Date { constructor(...args) { super(...(args.length ? args : [now])); } static now(){return now;} }
   const storage = {getItem: k => store.get(k) ?? null, setItem: (k,v) => store.set(k,String(v)), removeItem:k=>store.delete(k)};
-  const w = {location:{search:query,hostname:host}};
-  vm.runInNewContext(source,{window:w, localStorage:storage,sessionStorage:{getItem:()=>null}, Date:Clock, URLSearchParams, navigator:{userAgent:'desktop'}, crypto:{randomUUID:()=> 'anonymous-test-id'}, document:{createElement:()=>({}),head:{appendChild(){}}},console,setTimeout});
-  return {api:w.Analytics, store, commands:()=>w.dataLayer || [], events:()=>(w.dataLayer || []).filter(x=>x[0]==='event').map(x=>({name:x[1],p:x[2]}))};
+  const listeners = {};
+  const w = {location:{search:query,hostname:host},addEventListener:(name,fn)=>listeners[name]=fn};
+  const doc = {visibilityState:'visible',addEventListener:(name,fn)=>listeners[name]=fn,createElement:()=>({}),head:{appendChild(){}}};
+  vm.runInNewContext(source,{window:w, localStorage:storage,sessionStorage:{getItem:()=>null}, Date:Clock, URLSearchParams, navigator:{userAgent:'desktop'}, crypto:{randomUUID:()=> 'anonymous-test-id'}, document:doc,console,setTimeout});
+  return {api:w.Analytics, store, doc, advance:ms=>now+=ms, fire:name=>listeners[name]?.(), commands:()=>w.dataLayer || [], events:()=>(w.dataLayer || []).filter(x=>x[0]==='event').map(x=>({name:x[1],p:x[2]}))};
 }
+test('foreground return after timeout gets one view before product actions, without idle or hidden views',()=>{
+ const b=boot();b.api.track('app_open');b.advance(31*60*1000);
+ assert.equal(b.events().filter(x=>x.name==='page_view').length,0);
+ b.doc.visibilityState='hidden';b.fire('visibilitychange');b.api.testAbandoned(attempt);
+ assert.equal(b.events().filter(x=>x.name==='page_view').length,0);
+ b.doc.visibilityState='visible';b.fire('visibilitychange');b.fire('focus');b.fire('pointerdown');b.api.track('answer_selected');
+ const views=b.events().filter(x=>x.name==='page_view');assert.equal(views.length,1);assert.equal(views[0].p.view_reason,'resume_after_idle');
+ assert.ok(b.events().findIndex(x=>x.name==='page_view')<b.events().findIndex(x=>x.name==='answer_selected'));
+ b.advance(5*60*1000);b.fire('keydown');b.fire('pageshow');assert.equal(b.events().filter(x=>x.name==='page_view').length,1);
+ b.advance(31*60*1000);b.api.track('test_started');assert.equal(b.events().filter(x=>x.name==='page_view').length,2);
+});
+test('foreground resume respects QA exclusion and never overrides native session identity',()=>{
+ const b=boot({host:'localhost'});b.advance(31*60*1000);b.fire('focus');b.api.track('app_open');assert.equal(b.commands().length,0);
+ const c=boot();c.advance(31*60*1000);c.fire('focus');assert.deepEqual(Object.keys(c.events()[0].p),['view_reason']);
+});
 test('ordinary document entries enable native GA4 pageviews before practice events; QA never loads GA',()=>{
  const b=boot({query:'?utm_source=facebook&utm_campaign=lashing_quiz_20261206'});
  b.api.track('app_open');

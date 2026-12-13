@@ -314,6 +314,7 @@ function updateOnboardingButtons(){
   const words = ENTRY_COPY[onboardingLang] || ENTRY_COPY.en;
   if ($('appEntryTitle')) $('appEntryTitle').textContent = words[0];
   if ($('appEntryDescription')) $('appEntryDescription').textContent = words[1];
+  if ($('appEntryScope')) $('appEntryScope').textContent = words[2];
   if ($('onboardingTitle')) $('onboardingTitle').textContent = obI18n.onboardingTitle;
   if ($('seoLanguagesLabel')) $('seoLanguagesLabel').textContent = obI18n.seoLanguagesLabel;
   if ($('themeTitle')) $('themeTitle').textContent = obI18n.settingsThemeTitle;
@@ -349,7 +350,8 @@ function selectLanguage(nextLang){
 function applyLanguage(){
   document.documentElement.lang = lang;
   const words = ENTRY_COPY[lang] || ENTRY_COPY.en;
-  document.title = words[0];
+  // This canonical URL serves every interface language. Keep its descriptive
+  // document title stable; localize the visible UI instead of rewriting SEO.
   if ($('materialScope')) $('materialScope').textContent = words[2];
   if ($('partnerInterestTitle')) $('partnerInterestTitle').textContent = words[3];
   if ($('partnerInterestBtn')) $('partnerInterestBtn').textContent = words[4];

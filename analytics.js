@@ -237,7 +237,34 @@
 
   _initGA4(CONFIG.gaMeasurementId, _userId);
 
+  // An installed PWA/tab may stay open past GA4's default 30-minute timeout.
+  // A real foreground return needs a view in the new session, not a timer that
+  // keeps idle users active. Keep native GA session IDs and attribution intact.
+  const DOCUMENT_IDLE_MS = 30 * 60 * 1000;
+  let lastForegroundActivity = Date.now();
+  function recordForegroundActivity() {
+    if (document.visibilityState === 'hidden') return;
+    const now = Date.now();
+    const resumed = now - lastForegroundActivity >= DOCUMENT_IDLE_MS;
+    lastForegroundActivity = now;
+    if (resumed && !isTestTraffic && typeof global.gtag === 'function') {
+      global.gtag('event', 'page_view', { view_reason: 'resume_after_idle' });
+    }
+  }
+  if (typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', recordForegroundActivity);
+    document.addEventListener('pointerdown', recordForegroundActivity, {capture: true, passive: true});
+    document.addEventListener('keydown', recordForegroundActivity, {capture: true});
+  }
+  if (typeof global.addEventListener === 'function') {
+    global.addEventListener('pageshow', recordForegroundActivity);
+    global.addEventListener('focus', recordForegroundActivity);
+  }
+
   function _dispatch(eventName, extra = {}, options) {
+    // Product actions also cover keyboard/assistive input and a long question
+    // read. Do not treat a page-exit/abandonment notification as a fresh view.
+    if (eventName !== 'test_abandoned') recordForegroundActivity();
     // Queue to gtag synchronously so pagehide is not lost to a deferred timer.
     (() => {
       try {

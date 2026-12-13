@@ -108,10 +108,10 @@ const PAGES = {
 
   'pl': {
     htmlLang: 'pl', ogLocale: 'pl_PL', dbLang: 'pl', appLang: 'pl', count: N.pl,
-    title: `Kod 95 testy online po polsku — ${N.pl} pytań | Driver95`,
+    title: `Darmowe testy na Kod 95 online — ${N.pl} pytań po polsku | Driver95`,
     description: `Darmowe testy na kod 95 po polsku: ${N.pl} pytań, egzamin próbny z 40 pytań, powtórka błędów. Bez rejestracji, działa offline po pierwszym uruchomieniu.`,
     h1: 'Testy na kod 95 online po polsku',
-    lead: `Driver95 to bezpłatny trener dla kierowców ciężarówek i autobusów, którzy przygotowują się do kodu 95. Wszystkie ${N.pl} pytań są dostępne po polsku: ucz się tematami, rozwiązuj egzamin próbny i wracaj do popełnionych błędów w przeglądarce lub na telefonie.`,
+    lead: `Ćwicz testy na Kod 95 po polsku bez opłat i rejestracji. Driver95 zawiera ${N.pl} pytań dla kierowców ciężarówek i autobusów: naukę tematami, test próbny z 40 pytań oraz powtórkę błędów. Korzystaj z trenera w przeglądarce lub na telefonie.`,
     cta: 'Zacznij test po polsku', cta2: 'Otwórz trenera',
     ctaNote: 'Otworzy się trener z wybranym językiem polskim.',
     facts: [[String(N.pl), 'pytań po polsku'], ['40', 'pytań w egzaminie próbnym'], ['0 €', 'bez rejestracji i reklam'], ['Offline', 'po pierwszym uruchomieniu']],
@@ -139,6 +139,8 @@ const PAGES = {
     faqH: 'Najczęstsze pytania',
     faq: [
       ['Czy trener jest darmowy?', 'Tak. Driver95 jest bezpłatny, nie wymaga rejestracji i nie wyświetla reklam.'],
+      ['Czy to oficjalne testy WORD na kwalifikację wstępną?', 'Nie. Driver95 jest niezależnym narzędziem do ćwiczenia zagadnień Kod 95. Polski język pytań nie oznacza oficjalnej polskiej bazy WORD. Test z 40 pytań jest trybem treningowym aplikacji, a nie potwierdzeniem formatu egzaminu w Twoim ośrodku.'],
+      ['Jak zacząć naukę do Kod 95?', 'Wybierz „Zacznij test po polsku”, a następnie naukę lub losowe pytania. Po odpowiedzi sprawdź wynik, zapisuj trudne pytania w ulubionych i wracaj do sekcji błędów. Wymagania egzaminacyjne potwierdź w swoim ośrodku szkolenia.'],
       ['Ile jest pytań i w jakim języku?', `W trenerze jest ${N.pl} pytań po polsku. Interfejs i pytania są dostępne także po niemiecku, angielsku, rosyjsku, ukraińsku, hiszpańsku, włosku i turecku.`],
       ['Czy mogę się uczyć bez internetu?', 'Tak. Po pierwszym uruchomieniu trener działa offline, a na telefonie możesz dodać go do ekranu głównego jak aplikację.'],
       ['Gdzie zapisywany jest mój postęp?', 'Postęp zapisuje się lokalnie w Twojej przeglądarce, konto nie jest potrzebne. Wyczyszczenie danych witryny usunie postęp.'],
@@ -353,10 +355,10 @@ ${P.faq.map(f => `        <h3>${esc(f[0])}</h3>\n        <p>${esc(f[1])}</p>`).j
     </footer>
   </div>
 
-  <script src="/analytics.js?v=20261206"></script>
-  <script src="/landing.js?v=20261206"></script>
+  <script src="/analytics.js?v=20261213"></script>
+  <script src="/landing.js?v=20261213"></script>
   <script src="/ecosystem.js"></script>
-  <script src="/language-suggestion.js?v=20261206"></script>
+  <script src="/language-suggestion.js?v=20261213"></script>
 </body>
 </html>
 `;
@@ -368,3 +370,10 @@ Object.keys(PAGES).forEach(slug => {
   fs.writeFileSync(path.join(dir, 'index.html'), render(slug, PAGES[slug]));
   console.log('written', path.join(slug, 'index.html'));
 });
+
+// Text is a supported Google sitemap format. Keep the compatibility XML and
+// the submitted text list in sync instead of maintaining two URL inventories.
+const sitemapXml = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+const sitemapUrls = [...sitemapXml.matchAll(/<loc>(https:\/\/[^<]+)<\/loc>/g)].map(m => m[1]);
+if (!sitemapUrls.length) throw new Error('Empty sitemap URL inventory');
+fs.writeFileSync(path.join(ROOT, 'sitemap.txt'), sitemapUrls.join('\n') + '\n');
