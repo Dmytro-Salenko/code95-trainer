@@ -301,7 +301,43 @@ function applyTheme(nextTheme){
   localStorage.setItem('driver95_theme', theme);
   updateOnboardingButtons();
 }
+const WINTER_ROAD = {
+  enabled: true,
+  start: Date.parse('2026-12-22T00:00:00+01:00'),
+  end: Date.parse('2027-01-09T00:00:00+01:00'),
+  greetings: {
+    ru: 'С Новым годом!',
+    uk: 'З Новим роком!',
+    de: 'Frohe Weihnachten!',
+    en: 'Merry Christmas!',
+    es: '¡Feliz Navidad!',
+    pl: 'Wesołych Świąt Bożego Narodzenia!',
+    it: 'Buon Natale!',
+    tr: 'Mutlu Noeller!'
+  }
+};
+
+function updateWinterRoad() {
+  const banner = $('winterRoad');
+  if (!banner) return;
+  const now = Date.now();
+  const active = WINTER_ROAD.enabled && now >= WINTER_ROAD.start && now < WINTER_ROAD.end;
+  banner.hidden = !active;
+  if (!active) return;
+  $('winterGreeting').textContent = WINTER_ROAD.greetings[onboardingLang] || WINTER_ROAD.greetings.en;
+  $('winterGreeting').lang = onboardingLang;
+  const image = $('winterRoadImage');
+  if (!image.hasAttribute('src')) image.src = 'assets/winter-road.webp';
+}
+
+if (WINTER_ROAD.enabled && Date.now() >= WINTER_ROAD.start && Date.now() < WINTER_ROAD.end) {
+  setTimeout(updateWinterRoad, WINTER_ROAD.end - Date.now());
+  document.addEventListener('visibilitychange', updateWinterRoad);
+  window.addEventListener('pageshow', updateWinterRoad);
+}
+
 function updateOnboardingButtons(){
+  updateWinterRoad();
   ['de', 'en', 'ru', 'es', 'pl', 'it', 'tr', 'uk'].forEach(l => {
     const el = $('lang' + l.charAt(0).toUpperCase() + l.slice(1));
     if (el) el.classList.toggle('selected', onboardingLang === l);

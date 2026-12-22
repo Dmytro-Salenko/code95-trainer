@@ -107,7 +107,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261222" />
   <link rel="stylesheet" href="language-suggestion.css" />
   <link rel="stylesheet" href="/ecosystem.css" />
 </head>
@@ -123,6 +123,10 @@
           <div class="logoMark">
             <img src="assets/logo-light.png" class="logoLight" alt="Driver95 Logo">
             <img src="assets/logo-dark.png" class="logoDark" alt="Driver95 Logo">
+          </div>
+          <div id="winterRoad" class="winterRoad" hidden>
+            <img id="winterRoadImage" width="1536" height="1024" alt="" decoding="async">
+            <div class="winterRoadCaption"><span aria-hidden="true">❄</span> <span id="winterGreeting"></span></div>
           </div>
           <h1 id="appEntryTitle" style="font-size: 24px; line-height: 1.25; margin: 0 0 8px; font-weight: 850; letter-spacing: -0.03em; color: var(--text);">
             Driver95 — тесты Код 95 онлайн
@@ -540,7 +544,7 @@
 
   <script src="data.js"></script>
   <script src="analytics.js?v=20261213"></script>
-  <script src="app.js?v=20261213"></script>
+  <script src="app.js?v=20261222"></script>
   <script src="language-suggestion.js?v=20261213"></script>
 
   <div id="toast" class="toast hidden"></div>

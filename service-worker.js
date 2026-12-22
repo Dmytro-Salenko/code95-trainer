@@ -1,10 +1,11 @@
-const CACHE_NAME = 'driver95-cache-v30';
+const CACHE_NAME = 'driver95-cache-v31';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
+  './style.css?v=20261222',
   './app.js',
-  './app.js?v=20261213',
+  './app.js?v=20261222',
   './analytics.js?v=20261213',
   './language-suggestion.js?v=20261213',
   './data.js',
@@ -14,6 +15,7 @@ const ASSETS = [
   './manifest.json',
   './assets/logo-light.png',
   './assets/logo-dark.png',
+  './assets/winter-road.webp',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './images/questions/157516.jpg',

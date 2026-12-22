@@ -809,3 +809,35 @@ body.dark .toast {
 .seoLanguageLinks a:focus-visible {
   color: var(--text);
 }
+
+/* Seasonal artwork on the language selector. */
+.winterRoad[hidden] { display: none; }
+.winterRoad {
+  overflow: hidden;
+  margin: 0 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #10233d;
+  color: #fff;
+}
+.winterRoad img {
+  display: block;
+  width: 100%;
+  height: clamp(76px, 13vw, 112px);
+  object-fit: cover;
+  object-position: center;
+}
+.winterRoadCaption {
+  padding: 8px 10px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 750;
+}
+.winterRoadCaption > [aria-hidden] { color: #b7deff; }
+@media (max-width: 760px) {
+  .brandBlock:has(.winterRoad:not([hidden])) .logoMark {
+    height: 85px;
+    margin-bottom: 10px;
+  }
+}
