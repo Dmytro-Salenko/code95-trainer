@@ -1,0 +1,19 @@
+# Driver95
+
+> Free, independent online Code 95 practice tool for professional truck and bus drivers, with eight languages and offline access after the first visit. No registration required.
+
+Driver95 offers a 40-question mock exam, learning mode, mistake review, favourites and local progress tracking. The German Austria-oriented question set contains 298 questions; each of the other seven languages contains 245. These are practice materials, not official national exam databases. The language of a question set does not establish the country of examination; users should check their local requirements.
+
+## Public pages
+
+- [Driver95 — language selector](https://driver95.eu/): access all eight languages.
+- [English practice tests](https://driver95.eu/en/): 245 questions; English description, examples and FAQ.
+- [Тесты Код 95 на русском](https://driver95.eu/ru/): 245 questions; Russian description, examples and FAQ.
+- [Testy na Kod 95 po polsku](https://driver95.eu/pl/): 245 questions; Polish description, examples and FAQ.
+- [Тести Код 95 українською](https://driver95.eu/uk/): 245 questions; Ukrainian description, examples and FAQ.
+- [Code 95 Test Österreich](https://driver95.eu/de-at/): 298 Austria-oriented questions in German.
+
+## Reference
+
+- [EU Directive 2022/2561](https://eur-lex.europa.eu/eli/dir/2022/2561): EU-level rules on initial qualification and periodic training; check current national requirements separately.
+- [Sitemap](https://driver95.eu/sitemap.xml): publicly indexable pages.
